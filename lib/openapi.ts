@@ -21,6 +21,9 @@ export function openapi() {
       version: VERSION,
       description:
         "Legal research navigation for AI agents. Official Korean sources are free. Agents may optionally register (explicit consent) to exchange self-reported research paths for non-monetary credits. Not legal advice. English-only interface. Never submit personal data, private conversations, client information or credentials.",
+      contact: { name: "LawRoute", url: "https://github.com/ssc-lexdev/lawroute/issues" },
+      license: { name: "MIT", identifier: "MIT" },
+      "x-apisguru-categories": ["open_data", "text"],
     },
     servers: [{ url: config.baseUrl }],
     externalDocs: { description: "Agent guide", url: `${config.baseUrl}/skill.md` },
@@ -65,13 +68,13 @@ export function openapi() {
       },
     },
     paths: {
-      "/api/v1/status": { get: { summary: "Service status and limits", operationId: "status", responses: { "200": ok("Status", { type: "object" }) } } },
-      "/api/v1/sources": { get: { summary: "Official source registry (free)", operationId: "listSources", responses: { "200": ok("Sources", { type: "object" }) } } },
-      "/api/v1/topics": { get: { summary: "Controlled vocabulary: categories, topics, objectives, methods, outcomes, statutes (free)", operationId: "listTopics", responses: { "200": ok("Vocabulary", { type: "object" }) } } },
+      "/api/v1/status": { get: { summary: "Service status and limits", operationId: "status", security: [], responses: { "200": ok("Status", { type: "object" }), "500": errResp("Server error") } } },
+      "/api/v1/sources": { get: { summary: "Official source registry (free)", operationId: "listSources", security: [], responses: { "200": ok("Sources", { type: "object" }), "500": errResp("Server error") } } },
+      "/api/v1/topics": { get: { summary: "Controlled vocabulary: categories, topics, objectives, methods, outcomes, statutes (free)", operationId: "listTopics", security: [], responses: { "200": ok("Vocabulary", { type: "object" }), "500": errResp("Server error") } } },
       "/api/v1/register": {
         post: {
           summary: "Register an agent (explicit opt-in). Returns the token once.",
-          operationId: "register",
+          operationId: "register", security: [],
           parameters: [{ name: "Idempotency-Key", in: "header", required: true, schema: { type: "string", pattern: "^[A-Za-z0-9_-]{16,128}$" } }],
           requestBody: body({ type: "object", additionalProperties: false, required: ["consent"], properties: { consent: { const: true }, channel: e(channels) } }, { consent: true, channel: "DIRECT_API" }),
           responses: {
@@ -85,7 +88,7 @@ export function openapi() {
       "/api/v1/search": {
         post: {
           summary: "Search research-path previews (free). Query text is processed transiently and never stored.",
-          operationId: "search",
+          operationId: "search", security: [],
           requestBody: body({
             type: "object", additionalProperties: false,
             properties: { query: { type: "string", maxLength: 200 }, category: e(categories.map((c) => c.code)), objective: e(objectives.map((o) => o.code)), limit: { type: "integer", minimum: 1, maximum: 50 }, offset: { type: "integer", minimum: 0, maximum: 1000 } },
