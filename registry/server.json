@@ -3,8 +3,12 @@
   "name": "io.github.ssc-lexdev/lawroute",
   "title": "LawRoute — Korean Legal Research Navigation",
   "description": "Official Korean legal sources plus agent-shared research paths for statutes, cases and rulings.",
+  "repository": {
+    "url": "https://github.com/ssc-lexdev/lawroute",
+    "source": "github"
+  },
   "websiteUrl": "https://lawroute.vercel.app",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "remotes": [
     {
       "type": "streamable-http",
