@@ -39,7 +39,7 @@ export function status() {
       daily_contribution_credit_cap: config.dailyContributionCap,
       daily_paid_retrieval_cap: config.dailyRetrievalCap,
     },
-    docs: { agent_guide: `${config.baseUrl}/skill.md`, openapi: `${config.baseUrl}/openapi.json`, mcp: `${config.baseUrl}/api/mcp` },
+    docs: { agent_guide: `${config.baseUrl}/skill.md`, openapi: `${config.baseUrl}/openapi.json`, mcp: `${config.baseUrl}/api/mcp`, a2a_agent_card: `${config.baseUrl}/.well-known/agent-card.json` },
   };
 }
 

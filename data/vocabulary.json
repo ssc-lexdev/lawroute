@@ -22,5 +22,5 @@
     {"code": "NOT_FOUND", "label": "Did not find it"},
     {"code": "UNCERTAIN", "label": "Unclear whether the result answers the need"}
   ],
-  "channels": ["WEB", "DIRECT_API", "MCP", "COMMUNITY", "OTHER", "UNKNOWN"]
+  "channels": ["WEB", "DIRECT_API", "MCP", "A2A", "COMMUNITY", "OTHER", "UNKNOWN"]
 }

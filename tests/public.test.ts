@@ -44,11 +44,13 @@ describe("public face", () => {
     }
   });
 
-  it("does not claim unimplemented A2A", async () => {
+  it("only claims A2A where it points to the implemented Agent Card", async () => {
+    const { GET: card } = await import("@/app/.well-known/agent-card.json/route");
+    expect((await card(req("GET", "/.well-known/agent-card.json"))).status).toBe(200);
     for (const p of Object.keys(PAGES)) {
       const md = await (await page(req("GET", p === "/" ? "/index.md" : `${p}.md`))).text();
-      expect(md.toLowerCase()).not.toContain("agent-card");
-      expect(md).not.toMatch(/\bA2A\b/);
+      if (/\bA2A\b/.test(md)) expect(md).toContain("/.well-known/agent-card.json");
+      expect(md).not.toContain("/.well-known/agent.json");
     }
   });
 

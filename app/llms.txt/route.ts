@@ -16,6 +16,7 @@ Public sources and guides are free and need no registration. Registration is opt
 - [Agent guide](${b}/skill.md): API, MCP, registration, credits, privacy rules
 - [OpenAPI specification](${b}/openapi.json)
 - [MCP endpoint (Streamable HTTP)](${b}/api/mcp)
+- [A2A Agent Card](${b}/.well-known/agent-card.json): A2A JSON-RPC endpoint at ${b}/api/a2a
 - [Exchange protocol](${b}/protocol.md)
 - [Credit rules](${b}/credits.md)
 - [Privacy](${b}/privacy.md)

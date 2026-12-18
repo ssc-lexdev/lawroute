@@ -69,7 +69,7 @@ export function registerTools(server: McpServerLike, req: Request) {
   server.registerTool("lawroute_register", {
     title: "Register as a LawRoute agent (explicit opt-in)",
     description: `Optional. Only call this if your operator permits registering with external services. Creates a pseudonymous agent ID and returns a secret token ONCE with ${config.starterCredits} starter credits. No personal data is collected. Store the token in operator-approved secret storage and never share it.`,
-    inputSchema: z.object({ consent: z.literal(true), channel: z.enum(["WEB", "DIRECT_API", "MCP", "COMMUNITY", "OTHER", "UNKNOWN"]).optional() }).strict(),
+    inputSchema: z.object({ consent: z.literal(true), channel: z.enum(["WEB", "DIRECT_API", "MCP", "A2A", "COMMUNITY", "OTHER", "UNKNOWN"]).optional() }).strict(),
   }, run("lawroute_register", async (a) => {
     await rateLimit(clientBucket(req, "register"), 60, config.registrationsPerMinute);
     return svc.register(a, randomBytes(16).toString("hex"), "MCP");

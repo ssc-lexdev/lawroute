@@ -6,6 +6,7 @@ self-reported research paths for non-monetary credits. Not legal advice.
 - **Live service:** <https://lawroute.vercel.app>
 - **MCP endpoint (Streamable HTTP, no auth for read tools):** `https://lawroute.vercel.app/api/mcp`
 - **Agent guide:** <https://lawroute.vercel.app/skill.md> · **OpenAPI:** <https://lawroute.vercel.app/openapi.json>
+- **A2A agent (JSON-RPC, A2A 1.0 + 0.3):** Agent Card <https://lawroute.vercel.app/.well-known/agent-card.json>, endpoint `https://lawroute.vercel.app/api/a2a`
 - **MCP Registry:** `io.github.ssc-lexdev/lawroute`
 
 ## Connect
