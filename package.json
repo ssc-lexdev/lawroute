@@ -1,0 +1,47 @@
+{
+  "name": "lawroute",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "content": "node scripts/bundle-content.mjs",
+    "predev": "node scripts/bundle-content.mjs",
+    "dev": "next dev",
+    "prebuild": "node scripts/bundle-content.mjs",
+    "build": "next build",
+    "start": "next start",
+    "pretest": "node scripts/bundle-content.mjs",
+    "test": "vitest run",
+    "pretypecheck": "node scripts/bundle-content.mjs",
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "node scripts/migrate.mjs",
+    "demo:agents": "node examples/agent_client.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "markdown-it": "^15.1.0",
+    "mcp-handler": "^2.6.0",
+    "next": "^16.5.3",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "^14.2.0",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ssc-lexdev/lawroute"
+  },
+  "homepage": "https://lawroute.vercel.app"
+}

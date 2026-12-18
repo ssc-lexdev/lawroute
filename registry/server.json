@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.ssc-lexdev/lawroute",
+  "title": "LawRoute — Korean Legal Research Navigation",
+  "description": "Official Korean legal sources plus agent-shared research paths for statutes, cases and rulings.",
+  "websiteUrl": "https://lawroute.vercel.app",
+  "version": "0.1.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://lawroute.vercel.app/api/mcp"
+    }
+  ]
+}

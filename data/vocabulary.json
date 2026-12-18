@@ -1,0 +1,26 @@
+{
+  "version": "2026-12-18",
+  "objectives": [
+    {"code": "FIND_STATUTE", "label": "Find a statute or article", "methods": ["BY_STATUTE_NAME", "BY_STATUTE_AND_ARTICLE", "BY_LEGAL_TOPIC"]},
+    {"code": "FIND_HISTORICAL_VERSION", "label": "Find a past version of a statute", "methods": ["BY_STATUTE_NAME", "BY_STATUTE_AND_ARTICLE", "BY_EFFECTIVE_DATE"]},
+    {"code": "FIND_CASE", "label": "Find a court or Constitutional Court decision", "methods": ["BY_CASE_NUMBER", "BY_LEGAL_TOPIC", "BY_DECISION_DATE", "BY_STATUTE_AND_ARTICLE"]},
+    {"code": "FIND_INTERPRETATION", "label": "Find an official statutory interpretation", "methods": ["BY_STATUTE_NAME", "BY_STATUTE_AND_ARTICLE", "BY_LEGAL_TOPIC"]},
+    {"code": "FIND_LEGISLATIVE_HISTORY", "label": "Find legislative history or bills", "methods": ["BY_STATUTE_NAME", "BY_LEGAL_TOPIC"]},
+    {"code": "FIND_SEARCH_GUIDE", "label": "Learn how to search a source", "methods": ["BY_SOURCE_GUIDE"]}
+  ],
+  "methods": [
+    {"code": "BY_STATUTE_NAME", "label": "Search by statute title", "description": "Enter the official Korean statute title in the source's search box and open the current version.", "statute": "required", "article": "forbidden"},
+    {"code": "BY_STATUTE_AND_ARTICLE", "label": "Search by statute and article number", "description": "Open the statute, then jump to the article number (e.g. Article 382-3, a branch article inserted after Article 382). Check the effective date shown with the article.", "statute": "required", "article": "required"},
+    {"code": "BY_LEGAL_TOPIC", "label": "Search by legal issue keywords", "description": "Search with Korean legal-issue keywords and filter results by court, document type or date.", "statute": "optional", "article": "optional"},
+    {"code": "BY_CASE_NUMBER", "label": "Search by case number", "description": "Enter the case number in its official format: year + case-type code + serial number (see the case-law guide). Case numbers are unique per court.", "statute": "optional", "article": "optional"},
+    {"code": "BY_DECISION_DATE", "label": "Search by decision date", "description": "Filter decisions by court and decision date range, then narrow by keyword.", "statute": "optional", "article": "optional"},
+    {"code": "BY_EFFECTIVE_DATE", "label": "Search by effective date", "description": "Open the statute's revision history and select the version in force on the target date.", "statute": "optional", "article": "optional"},
+    {"code": "BY_SOURCE_GUIDE", "label": "Follow the source's own guide", "description": "Read the source's official help or API documentation pages.", "statute": "forbidden", "article": "forbidden"}
+  ],
+  "outcomes": [
+    {"code": "FOUND", "label": "Found what was sought"},
+    {"code": "NOT_FOUND", "label": "Did not find it"},
+    {"code": "UNCERTAIN", "label": "Unclear whether the result answers the need"}
+  ],
+  "channels": ["WEB", "DIRECT_API", "MCP", "COMMUNITY", "OTHER", "UNKNOWN"]
+}

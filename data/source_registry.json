@@ -1,0 +1,30 @@
+{
+  "version": "2026-12-18",
+  "note": "Manually curated. Links verified 2026-12-18. name_ko is internal-only and never serialized by the public API.",
+  "sources": [
+    {"source_id": "KR_LAW", "label": "Korean Law Information Center", "operator": "Ministry of Government Legislation", "url": "https://www.law.go.kr/", "name_ko": "국가법령정보센터",
+     "objectives": ["FIND_STATUTE", "FIND_HISTORICAL_VERSION", "FIND_CASE", "FIND_INTERPRETATION", "FIND_LEGISLATIVE_HISTORY", "FIND_SEARCH_GUIDE"],
+     "navigation": "Search the statute by its Korean title; open the article; use the effective-date and revision-history panels for past versions. Also hosts precedents, Constitutional Court decisions and MOLEG interpretations.", "guide": "korean-law"},
+    {"source_id": "KR_LAW_API", "label": "Korean Law Open Data (developer API portal)", "operator": "Ministry of Government Legislation", "url": "https://open.law.go.kr/", "name_ko": "국가법령정보 공동활용",
+     "objectives": ["FIND_SEARCH_GUIDE"],
+     "navigation": "Official API documentation and access conditions. Requires the operator's own registration; LawRoute does not call this API.", "guide": "korean-law"},
+    {"source_id": "KR_ELAW", "label": "Statutes of the Republic of Korea (English translations, KLRI)", "operator": "Korea Legislation Research Institute", "url": "https://elaw.klri.re.kr/", "name_ko": "대한민국 영문법령",
+     "objectives": ["FIND_STATUTE", "FIND_SEARCH_GUIDE"],
+     "navigation": "Unofficial English translations. Check the translation's version date: many lag behind the current Korean text, which alone is authoritative.", "guide": "korean-law"},
+    {"source_id": "KR_COURT_PORTAL", "label": "Supreme Court Judicial Information Portal", "operator": "Supreme Court of Korea", "url": "https://portal.scourt.go.kr/", "name_ko": "사법정보공개포털",
+     "objectives": ["FIND_CASE", "FIND_SEARCH_GUIDE"],
+     "navigation": "Successor to the former comprehensive legal information service. Search precedents by case number, court, decision date or legal issue. JavaScript application.", "guide": "korean-case-law"},
+    {"source_id": "KR_LX", "label": "Supreme Court Library Legal Knowledge Platform", "operator": "Supreme Court Library of Korea", "url": "https://lx.scourt.go.kr/search/precedent", "name_ko": "법고을",
+     "objectives": ["FIND_CASE"],
+     "navigation": "Precedent search across Supreme Court, appellate, district and Constitutional Court decisions.", "guide": "korean-case-law"},
+    {"source_id": "KR_CCOURT", "label": "Constitutional Court Decision Search", "operator": "Constitutional Court of Korea", "url": "https://isearch.ccourt.go.kr/search.do?category=99", "name_ko": "헌법재판소 판례검색",
+     "objectives": ["FIND_CASE"],
+     "navigation": "Search Constitutional Court decisions by case number (e.g. 2004Hun-Ma554 style), date or keyword.", "guide": "korean-case-law"},
+    {"source_id": "KR_MOLEG_INTERP", "label": "MOLEG Statutory Interpretation Cases", "operator": "Ministry of Government Legislation", "url": "https://www.moleg.go.kr/lawinfo/nwLwAnList.mo?mid=a10106020000", "name_ko": "법제처 법령해석 사례",
+     "objectives": ["FIND_INTERPRETATION"],
+     "navigation": "Official government interpretations of statutes, listed by case (agenda) number. Interpretations guide the executive branch; they are not court rulings.", "guide": "korean-law"},
+    {"source_id": "KR_ASSEMBLY_BILL", "label": "National Assembly Bill Information System", "operator": "National Assembly of Korea", "url": "https://likms.assembly.go.kr/bill/", "name_ko": "의안정보시스템",
+     "objectives": ["FIND_LEGISLATIVE_HISTORY"],
+     "navigation": "Bills, committee review reports and proposal reasons. Use for legislative intent and pending amendments.", "guide": "korean-law"}
+  ]
+}

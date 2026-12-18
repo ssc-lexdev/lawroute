@@ -1,0 +1,11 @@
+node_modules
+.next
+.data
+.env
+.env.local
+.env.*.local
+.vercel
+*.tsbuildinfo
+tests
+examples
+.playwright-mcp
