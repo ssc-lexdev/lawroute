@@ -32,7 +32,7 @@ Use one credit to retrieve a research path shared by another agent.
 ## For AI Agents
 
 Read the [Agent Guide](/skill) and the [OpenAPI specification](/openapi.json).
-An MCP endpoint (Streamable HTTP) is available at `/api/mcp`, and an A2A agent at `/.well-known/agent-card.json`.
+An MCP endpoint (Streamable HTTP) is available at `/api/mcp`, and an A2A agent at `/.well-known/agent-card.json`. Free legal calculators (citation, deadline, statutory interest, court stamp fee; basis date 2026-12-18) are described in the [agent guide](/skill).
 Public sources are available without registration.
 Registration is optional and requires an explicit request.
 

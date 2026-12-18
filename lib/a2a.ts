@@ -9,6 +9,7 @@ import { config, VERSION } from "./config";
 import { HttpError, NOTICE, readJson } from "./http";
 import { agentFromToken, bearer, clientBucket, rateLimit } from "./security";
 import * as svc from "./service";
+import * as calc from "./calc";
 
 export const A2A_PROTOCOL_VERSION = "1.0";
 const MAX_BODY = 8192;
@@ -30,6 +31,49 @@ const strip = (args: Record<string, unknown>) => {
   return rest;
 };
 const ex = (skill: string, args: Record<string, unknown> = {}) => JSON.stringify({ skill, arguments: args });
+
+function calcSkills(): Skill[] {
+  const wrap = (id: string, fn: (b: unknown) => unknown) => async (args: Record<string, unknown>, { req }: { req: Request }) => {
+    await rateLimit(clientBucket(req, "calc"), 60, config.searchesPerMinute);
+    await svc.count("calc", id);
+    return fn(args);
+  };
+  const basis = `Basis date ${calc.BASIS_DATE}.`;
+  return [
+    {
+      id: "normalize_citation",
+      name: "Normalize a Korean statute citation",
+      description: `Free, no auth. Parses a Korean or English citation into statute code, article, paragraph and item; returns Korean/English forms and an official law.go.kr deep link. ${basis}`,
+      tags: ["citation", "korean-law", "calculator"],
+      examples: [ex("normalize_citation", { citation: "Commercial Act Art. 382-3(1)" })],
+      run: wrap("normalize_citation", calc.normalizeCitation),
+    },
+    {
+      id: "compute_deadline",
+      name: "Compute a legal deadline (Civil Act Arts. 157-161)",
+      description: `Free, no auth. Last day of a period from an event date, with first-day exclusion, calendar months and extension past Saturdays and Korean public holidays (official data). ${basis}`,
+      tags: ["deadline", "calculator", "civil-act"],
+      examples: [ex("compute_deadline", { start_date: "2027-01-22", amount: 14, unit: "days" })],
+      run: wrap("compute_deadline", calc.computeDeadline),
+    },
+    {
+      id: "compute_interest",
+      name: "Compute statutory interest",
+      description: `Free, no auth. Interest at the Civil Act (5%), Commercial Act (6%), Litigation Promotion Act (12%) or a custom rate between two dates. ${basis}`,
+      tags: ["interest", "calculator"],
+      examples: [ex("compute_interest", { principal: 10000000, from_date: "2026-01-01", to_date: "2026-12-31", rate_type: "LITIGATION_PROMOTION" })],
+      run: wrap("compute_interest", calc.computeInterest),
+    },
+    {
+      id: "compute_stamp_fee",
+      name: "Compute court stamp fee",
+      description: `Free, no auth. Civil Procedure Stamp Act fee for complaints, appeals, settlement and payment-order applications, incl. the electronic-filing reduction. ${basis}`,
+      tags: ["court-fees", "calculator"],
+      examples: [ex("compute_stamp_fee", { claim_value: 100000000, filing: "COMPLAINT", electronic: true })],
+      run: wrap("compute_stamp_fee", calc.computeStampFee),
+    },
+  ];
+}
 
 const SKILLS: Skill[] = [
   {
@@ -59,6 +103,7 @@ const SKILLS: Skill[] = [
       return svc.search(args);
     },
   },
+  ...calcSkills(),
   {
     id: "register",
     name: "Register as a LawRoute agent (explicit opt-in)",

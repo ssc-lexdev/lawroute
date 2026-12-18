@@ -1,6 +1,7 @@
 // Hand-maintained OpenAPI 3.1 description of the implemented API.
 // tests/openapi.test.ts checks every documented operation has a route handler.
 import { config, VERSION } from "./config";
+import { BASIS_DATE } from "./calc";
 import { categories, channels, methods, objectives, outcomes, sources, statutes, topics } from "./registry";
 
 const e = (xs: string[]) => ({ type: "string", enum: xs });
@@ -12,6 +13,33 @@ const ok = (desc: string, schema: object, example?: object) => ({
 });
 const body = (schema: object, example: object) => ({ required: true, content: { "application/json": { schema, example } } });
 const auth = [{ agentToken: [] }];
+
+const DATE = { type: "string", format: "date" };
+function calcOp(operationId: string, summary: string, schema: object, example: object) {
+  return {
+    post: {
+      summary: `${summary} Free, no auth. Deterministic; inputs are not stored. Basis date ${BASIS_DATE}: statutes and public-holiday rules in force on that date.`,
+      operationId, security: [], tags: ["calculators"],
+      requestBody: body({ type: "object", additionalProperties: false, ...schema }, example),
+      responses: { "200": ok("Result (includes basis_date, steps, legal_basis)", { type: "object" }), "422": errResp("Validation failed or outside coverage"), "429": errResp("Rate limited") },
+    },
+  };
+}
+function calcPaths() {
+  return {
+    "/api/v1/calc/citation": calcOp("normalizeCitation", "Normalize a Korean statute citation (Korean or English) into statute code, article, paragraph, item and an official law.go.kr link.",
+      { required: ["citation"], properties: { citation: { type: "string", maxLength: 200 } } }, { citation: "Commercial Act Art. 382-3(1)" }),
+    "/api/v1/calc/deadline": calcOp("computeDeadline", "Last day of a period under Civil Act Arts. 157-161 with Korean public holidays (official data 2026-2027).",
+      { required: ["start_date", "amount", "unit"], properties: { start_date: DATE, amount: { type: "integer", minimum: 1, maximum: 3650 }, unit: e(["days", "weeks", "months", "years"]), starts_at_midnight: { type: "boolean" }, extra_holidays: { type: "array", maxItems: 20, items: DATE } } },
+      { start_date: "2027-01-25", amount: 14, unit: "days" }),
+    "/api/v1/calc/interest": calcOp("computeInterest", "Interest at the Civil Act (5%), Commercial Act (6%), Litigation Promotion Act (12%) or a custom rate.",
+      { required: ["principal", "from_date", "to_date", "rate_type"], properties: { principal: { type: "integer", minimum: 1 }, from_date: DATE, to_date: DATE, rate_type: e(["CIVIL", "COMMERCIAL", "LITIGATION_PROMOTION", "CUSTOM"]), annual_rate_percent: { type: "number", exclusiveMinimum: 0, maximum: 100 }, include_both_ends: { type: "boolean" } } },
+      { principal: 10000000, from_date: "2026-01-01", to_date: "2026-12-31", rate_type: "LITIGATION_PROMOTION" }),
+    "/api/v1/calc/stamp-fee": calcOp("computeStampFee", "Court stamp fee under the Civil Procedure Stamp Act (complaint, appeal, Supreme Court, settlement, payment order; electronic-filing reduction).",
+      { required: ["claim_value", "filing"], properties: { claim_value: { type: "integer", minimum: 0 }, filing: e(["COMPLAINT", "APPEAL", "FINAL_APPEAL", "SETTLEMENT", "PAYMENT_ORDER"]), electronic: { type: "boolean" } } },
+      { claim_value: 100000000, filing: "COMPLAINT", electronic: true }),
+  };
+}
 
 export function openapi() {
   return {
@@ -120,6 +148,7 @@ export function openapi() {
       },
       "/api/v1/credits": { get: { summary: "Credit balance and today's usage", operationId: "credits", security: auth, responses: { "200": ok("Balance", { type: "object" }), "401": errResp("Auth") } } },
       "/api/v1/me": { delete: { summary: "Revoke token and delete own pseudonymous record", operationId: "deleteMe", security: auth, responses: { "200": ok("Deleted", { type: "object" }), "401": errResp("Auth") } } },
+      ...calcPaths(),
     },
   };
 }

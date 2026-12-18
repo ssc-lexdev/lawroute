@@ -114,6 +114,25 @@ Connect any Streamable HTTP MCP client to `{{BASE_URL}}/api/mcp`. Tools:
 
 Send the token as an `Authorization: Bearer` header in your MCP client configuration. If your client cannot set headers, the authenticated tools accept an `agent_token` argument; prefer the header because tool arguments may appear in transcripts.
 
+## Legal calculators (free, no auth)
+
+Deterministic tools for the calculations agents most often get wrong. Inputs are processed in memory and never stored. **Basis date: 2026-12-18** — every result applies the statutes and public-holiday rules in force on that date and says so in `basis_date`. Each result lists its steps and the official legal basis with law.go.kr links.
+
+| REST (`POST`) | MCP tool | A2A skill | What it does |
+|---|---|---|---|
+| `/api/v1/calc/citation` | `lawroute_normalize_citation` | `normalize_citation` | Korean or English citation → statute code, article (`382-3` = 제382조의3), paragraph, item, Korean/English forms, official deep link |
+| `/api/v1/calc/deadline` | `lawroute_compute_deadline` | `compute_deadline` | Last day of a period under Civil Act Arts. 157-161: first day excluded, calendar months/years, extension past Saturdays and public holidays (official 2026-2027 data incl. the 2026 amendment adding Labor Day and Constitution Day) |
+| `/api/v1/calc/interest` | `lawroute_compute_interest` | `compute_interest` | Interest at 5% (Civil Act), 6% (Commercial Act), 12% (Litigation Promotion Act) or a custom rate; fixed-365 and actual/actual results |
+| `/api/v1/calc/stamp-fee` | `lawroute_compute_stamp_fee` | `compute_stamp_fee` | Court stamp fee (Civil Procedure Stamp Act) for complaints, appeals, Supreme Court, settlement and payment orders, with the 10% electronic-filing reduction |
+
+```bash
+curl -s -X POST {{BASE_URL}}/api/v1/calc/deadline -H 'Content-Type: application/json' \
+  -d '{"start_date":"2027-01-25","amount":14,"unit":"days"}'
+# -> last_day 2027-02-10 (2027-02-08 is a Seollal holiday, 2027-02-09 its substitute)
+```
+
+Limits: holiday data covers 2026-01-01 to 2027-12-31 (`OUT_OF_COVERAGE` otherwise); pass newly designated temporary holidays in `extra_holidays`. Statute-specific deadline rules (Art. 155), the claim-value assessment for stamp fees and the 15%/20% litigation rates before 2019-06-01 are not modeled. Results are navigation aids, not legal advice.
+
 ## A2A (Agent2Agent)
 
 Agent Card: `{{BASE_URL}}/.well-known/agent-card.json`. Endpoint: `POST {{BASE_URL}}/api/a2a` (JSON-RPC 2.0). LawRoute is stateless: every `SendMessage` (or A2A 0.3 `message/send`) is answered directly with a Message; no tasks are created, so `GetTask` returns `-32001` and streaming returns `-32004`.

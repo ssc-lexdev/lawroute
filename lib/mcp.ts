@@ -5,6 +5,11 @@ import { config, VERSION } from "./config";
 import { HttpError, NOTICE } from "./http";
 import { agentFromToken, bearer, clientBucket, rateLimit } from "./security";
 import * as svc from "./service";
+import * as calc from "./calc";
+import holidays from "@/data/kr_public_holidays.json";
+
+const BASIS_DATE = calc.BASIS_DATE;
+const HOLIDAY_COVERAGE = `${holidays.coverage.from} to ${holidays.coverage.to}`;
 
 type ToolResult = { content: { type: "text"; text: string }[]; isError?: boolean };
 
@@ -63,6 +68,59 @@ export function registerTools(server: McpServerLike, req: Request) {
     await rateLimit(clientBucket(req, "search"), 60, config.searchesPerMinute);
     return svc.search(a);
   }));
+
+  // Free deterministic legal calculators (basis date stated in every result).
+  const calcRun = (name: string, fn: (b: unknown) => unknown) =>
+    run(name, async (a) => {
+      await rateLimit(clientBucket(req, "calc"), 60, config.searchesPerMinute);
+      await svc.count("calc", name.replace("lawroute_", ""));
+      return fn(a) as object;
+    });
+
+  server.registerTool("lawroute_normalize_citation", {
+    title: "Normalize a Korean statute citation",
+    description: `Free. Parses a Korean or English citation (e.g. "상법 제382조의3 제1항", "Commercial Act Art. 382-3(1)") into statute code, article_ref, paragraph and item, returns Korean and English forms and an official law.go.kr deep link. Basis date ${BASIS_DATE}.`,
+    inputSchema: z.object({ citation: z.string().min(1).max(200) }).strict(),
+    annotations: { readOnlyHint: true },
+  }, calcRun("lawroute_normalize_citation", calc.normalizeCitation));
+
+  server.registerTool("lawroute_compute_deadline", {
+    title: "Compute a legal deadline (Civil Act Arts. 157-161)",
+    description: `Free. Last day of a period of days/weeks/months/years from an event date: first day excluded (Art. 157), calendar months (Art. 160), extended past Saturdays and public holidays (Art. 161) using official Korean holiday data ${HOLIDAY_COVERAGE}. Basis date ${BASIS_DATE}.`,
+    inputSchema: z.object({
+      start_date: z.string().describe("Event date YYYY-MM-DD (e.g. date of service)"),
+      amount: z.number().int().min(1).max(3650),
+      unit: z.enum(["days", "weeks", "months", "years"]),
+      starts_at_midnight: z.boolean().optional().describe("true only if the period starts at 00:00 (then the first day is counted)"),
+      extra_holidays: z.array(z.string()).max(20).optional().describe("Additional holidays YYYY-MM-DD (e.g. newly designated temporary holidays)"),
+    }).strict(),
+    annotations: { readOnlyHint: true },
+  }, calcRun("lawroute_compute_deadline", calc.computeDeadline));
+
+  server.registerTool("lawroute_compute_interest", {
+    title: "Compute statutory interest",
+    description: `Free. Interest on a principal between two dates at the Civil Act rate (5%), Commercial Act rate (6%), the Litigation Promotion Act rate (12%) or a custom rate. Returns days and both fixed-365 and actual/actual results, truncated to won. Basis date ${BASIS_DATE}.`,
+    inputSchema: z.object({
+      principal: z.number().int().min(1),
+      from_date: z.string(),
+      to_date: z.string(),
+      rate_type: z.enum(["CIVIL", "COMMERCIAL", "LITIGATION_PROMOTION", "CUSTOM"]),
+      annual_rate_percent: z.number().optional().describe("Only with rate_type CUSTOM"),
+      include_both_ends: z.boolean().optional().describe("Default true: count both from_date and to_date"),
+    }).strict(),
+    annotations: { readOnlyHint: true },
+  }, calcRun("lawroute_compute_interest", calc.computeInterest));
+
+  server.registerTool("lawroute_compute_stamp_fee", {
+    title: "Compute court stamp fee (Civil Procedure Stamp Act)",
+    description: `Free. Stamp fee for a complaint, appeal, appeal to the Supreme Court, settlement or payment-order application from the claim value, with the 10% electronic-filing reduction (Art. 16). Basis date ${BASIS_DATE}.`,
+    inputSchema: z.object({
+      claim_value: z.number().int().min(0).describe("Claim value (소송목적의 값) in won"),
+      filing: z.enum(["COMPLAINT", "APPEAL", "FINAL_APPEAL", "SETTLEMENT", "PAYMENT_ORDER"]),
+      electronic: z.boolean().optional(),
+    }).strict(),
+    annotations: { readOnlyHint: true },
+  }, calcRun("lawroute_compute_stamp_fee", calc.computeStampFee));
 
   if (!config.exchangeEnabled) return;
 

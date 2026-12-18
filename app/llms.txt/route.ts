@@ -17,6 +17,7 @@ Public sources and guides are free and need no registration. Registration is opt
 - [OpenAPI specification](${b}/openapi.json)
 - [MCP endpoint (Streamable HTTP)](${b}/api/mcp)
 - [A2A Agent Card](${b}/.well-known/agent-card.json): A2A JSON-RPC endpoint at ${b}/api/a2a
+- [Legal calculators](${b}/skill.md): citation normalizer, deadline (Civil Act Arts. 157-161 with public holidays), statutory interest, court stamp fee. Free, basis date 2026-12-18
 - [Exchange protocol](${b}/protocol.md)
 - [Credit rules](${b}/credits.md)
 - [Privacy](${b}/privacy.md)

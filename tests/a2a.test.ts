@@ -28,7 +28,7 @@ describe("A2A agent card", () => {
       expect(c).toHaveProperty(k);
     expect(c.supportedInterfaces[0]).toEqual({ url: "http://localhost:3000/api/a2a", protocolBinding: "JSONRPC", protocolVersion: "1.0" });
     expect(c.skills.map((s: { id: string }) => s.id)).toEqual(
-      ["list_sources", "list_vocabulary", "search_paths", "register", "contribute", "retrieve_path", "get_credits", "delete_me"]);
+      ["list_sources", "list_vocabulary", "search_paths", "normalize_citation", "compute_deadline", "compute_interest", "compute_stamp_fee", "register", "contribute", "retrieve_path", "get_credits", "delete_me"]);
     for (const s of c.skills) for (const k of ["id", "name", "description", "tags"]) expect(s).toHaveProperty(k);
     expect(JSON.stringify(c)).not.toMatch(/[가-힣]/);
     const l = await (await legacyCard(new Request("http://localhost:3000/.well-known/agent.json"))).json();
@@ -38,7 +38,7 @@ describe("A2A agent card", () => {
   it("hides exchange skills while the exchange is closed", async () => {
     process.env.EXCHANGE_ENABLED = "false";
     const c = await (await card(new Request("http://localhost:3000/.well-known/agent-card.json"))).json();
-    expect(c.skills.map((s: { id: string }) => s.id)).toEqual(["list_sources", "list_vocabulary", "search_paths"]);
+    expect(c.skills.map((s: { id: string }) => s.id)).toEqual(["list_sources", "list_vocabulary", "search_paths", "normalize_citation", "compute_deadline", "compute_interest", "compute_stamp_fee"]);
     const r = await skill("register", { consent: true });
     expect(dataOf(r).error.code).toBe("EXCHANGE_NOT_OPEN");
   });
