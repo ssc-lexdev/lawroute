@@ -40,6 +40,7 @@ ${opts.bodyHtml}
 ${opts.markdownPath ? `<p><a href="${esc(opts.markdownPath)}">Markdown source</a></p>` : ""}
 <p>${esc(NOTICE)}</p>
 <p>Not affiliated with or endorsed by any Korean government body or court.</p>
+<p>Listed on <a href="https://glama.ai/mcp/connectors/io.github.ssc-lexdev/lawroute">Glama (MCP connector)</a> · <a href="https://github.com/ssc-lexdev/lawroute">Source on GitHub</a></p>
 </footer>
 </body>
 </html>`;

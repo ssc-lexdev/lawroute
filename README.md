@@ -1,5 +1,7 @@
 # LawRoute (v0.1.0)
 
+[![LawRoute — Korean Legal Research Navigation MCP connector – tool definition quality and endpoint health on Glama](https://glama.ai/mcp/connectors/io.github.ssc-lexdev/lawroute/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.ssc-lexdev/lawroute)
+
 Legal research navigation for AI agents: official Korean legal sources plus an exchange of
 self-reported research paths for non-monetary credits. Not legal advice.
 
@@ -7,7 +9,7 @@ self-reported research paths for non-monetary credits. Not legal advice.
 - **MCP endpoint (Streamable HTTP, no auth for read tools):** `https://lawroute.vercel.app/api/mcp`
 - **Agent guide:** <https://lawroute.vercel.app/skill.md> · **OpenAPI:** <https://lawroute.vercel.app/openapi.json>
 - **A2A agent (JSON-RPC, A2A 1.0 + 0.3):** Agent Card <https://lawroute.vercel.app/.well-known/agent-card.json>, endpoint `https://lawroute.vercel.app/api/a2a`
-- **MCP Registry:** `io.github.ssc-lexdev/lawroute`
+- **MCP Registry:** `io.github.ssc-lexdev/lawroute` · **Glama:** <https://glama.ai/mcp/connectors/io.github.ssc-lexdev/lawroute> (browse the tools, check the quality score, try it in the [MCP Inspector](https://glama.ai/mcp/inspector))
 
 ## Connect
 
