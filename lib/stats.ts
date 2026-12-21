@@ -118,6 +118,8 @@ export async function computeStats(period: Period, now = new Date()): Promise<St
   for (const r of await byDim("public_view", 50)) add("discovery", "public_views_by_route_format_uaclass", r.n, "daily_counter_self_declared_ua", r.dim);
   for (const r of await byDim("api_call", 50)) add("discovery", "api_calls_by_endpoint_uaclass", r.n, "daily_counter_self_declared_ua", r.dim);
   for (const r of await byDim("mcp_tool", 50)) add("discovery", "mcp_tool_calls", r.n, "daily_counter", r.dim);
+  for (const r of await byDim("a2a_skill", 50)) add("discovery", "a2a_skill_calls", r.n, "daily_counter", r.dim);
+  for (const r of await byDim("a2a_skill_error", 50)) add("discovery", "a2a_skill_errors", r.n, "daily_counter", r.dim);
 
   return {
     period,

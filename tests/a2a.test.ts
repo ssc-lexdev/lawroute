@@ -63,6 +63,16 @@ describe("A2A JSON-RPC", () => {
     const d = r.result.parts.find((p: any) => p.kind === "data").data;
     expect(d.skill).toBe("search_paths");
     expect(d.result.matched_topics[0].code).toBe("CORPORATE_DIRECTOR_DUTIES");
+    expect(d.hint.skills).toContain("compute_deadline");
+    expect(d.hint.examples.length).toBeGreaterThan(0);
+  });
+
+  it("adds no hint to explicit skill calls and names the invalid calculator field", async () => {
+    const ok = dataOf(await skill("search_paths", { query: "director duty of loyalty" }));
+    expect(ok.hint).toBeUndefined();
+    const bad = dataOf(await skill("compute_deadline", { start_date: "2027-01-25", amount: 14, unit: "fortnights" }));
+    expect(bad.error.code).toBe("VALIDATION_FAILED");
+    expect(bad.error.details).toContainEqual({ field: "unit", code: "invalid_value" });
   });
 
   it("accepts a skill call encoded as JSON text", async () => {

@@ -45,6 +45,10 @@ export type FieldError = { field: string | null; code: string };
 const KNOWN_FIELDS = new Set([
   "jurisdiction", "topic_code", "objective", "source_id", "method_code", "outcome", "statute_code", "article_ref",
   "consent", "channel", "query", "category", "limit", "offset", "path_id",
+  // calculators (lib/calc.ts)
+  "citation", "start_date", "amount", "unit", "starts_at_midnight", "extra_holidays",
+  "principal", "from_date", "to_date", "rate_type", "annual_rate_percent", "include_both_ends",
+  "claim_value", "filing", "electronic",
 ]);
 
 /** Converts zod issues to errors that never echo submitted values or unknown key names. */

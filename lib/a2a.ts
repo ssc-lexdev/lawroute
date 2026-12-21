@@ -207,7 +207,7 @@ function isObj(v: unknown): v is Record<string, unknown> {
 }
 
 /** Resolves {skill, arguments} from a message. Returns null if the message has no usable part. */
-function resolveCall(message: Record<string, unknown>): { skill: string; args: Record<string, unknown> } | null {
+function resolveCall(message: Record<string, unknown>): { skill: string; args: Record<string, unknown>; plainText?: true } | null {
   const parts = Array.isArray(message.parts) ? (message.parts as Part[]) : [];
   for (const p of parts) {
     if (isObj(p) && isObj(p.data) && typeof p.data.skill === "string")
@@ -225,7 +225,21 @@ function resolveCall(message: Record<string, unknown>): { skill: string; args: R
       /* not JSON: fall through to search */
     }
   }
-  return { skill: "search_paths", args: { query: text.slice(0, 200) } };
+  return { skill: "search_paths", args: { query: text.slice(0, 200) }, plainText: true };
+}
+
+/** Onboarding hint attached when plain text was treated as a search query. Static text only. */
+function plainTextHint() {
+  return {
+    message: "Plain text was treated as a search_paths query. To call any other skill, send a data part {\"skill\": \"<id>\", \"arguments\": {...}}.",
+    skills: activeSkills().map((s) => s.id),
+    examples: [
+      { skill: "compute_deadline", arguments: { start_date: "2027-01-25", amount: 14, unit: "days" } },
+      { skill: "normalize_citation", arguments: { citation: "Commercial Act Article 382-3" } },
+      { skill: "list_sources", arguments: {} },
+    ],
+    guide: "https://lawroute.vercel.app/skill.md",
+  };
 }
 
 function reply(legacy: boolean, contextId: string, payload: Record<string, unknown>) {
@@ -290,13 +304,17 @@ export async function handleA2A(req: Request): Promise<Record<string, unknown>> 
   await svc.count("a2a_skill", skill.id);
   try {
     const result = await skill.run(call.args, { req, token: bearer(req) });
-    return { jsonrpc: "2.0", id, result: reply(legacy, contextId, { skill: skill.id, result }) };
+    return { jsonrpc: "2.0", id, result: reply(legacy, contextId, {
+      skill: skill.id, result, ...(call.plainText ? { hint: plainTextHint() } : {}),
+    }) };
   } catch (e) {
-    if (e instanceof HttpError)
+    if (e instanceof HttpError) {
+      await svc.count("a2a_skill_error", `${skill.id}|${e.code}`);
       return { jsonrpc: "2.0", id, result: reply(legacy, contextId, {
         skill: skill.id,
         error: { code: e.code, message: e.message, ...(e.details ? { details: e.details } : {}) },
       }) };
+    }
     console.error("lawroute_a2a_error", e instanceof Error ? e.name : "unknown");
     return rpcError(id, -32603, "Internal error.");
   }

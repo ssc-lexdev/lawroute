@@ -149,6 +149,18 @@ describe("normalize_citation", () => {
     expect((normalizeCitation({ citation: "hello world" }) as any).recognized).toBe(false);
     expect(err(() => normalizeCitation({ citation: "" }))).toBe("VALIDATION_FAILED");
   });
+
+  it("names the invalid field in validation errors", () => {
+    const details = (fn: () => unknown) => {
+      try { fn(); } catch (e: any) { return e.details; }
+      throw new Error("expected an error");
+    };
+    expect(details(() => normalizeCitation({}))).toContainEqual({ field: "citation", code: "invalid_value" });
+    expect(details(() => computeDeadline({ start_date: "2027-01-25", amount: 0, unit: "days" })))
+      .toContainEqual({ field: "amount", code: "too_small" });
+    expect(details(() => computeInterest({ principal: 1, from_date: "x", to_date: "2026-01-01", rate_type: "CIVIL" }))
+      .some((d: any) => d.field === "from_date")).toBe(true);
+  });
 });
 
 describe("REST /api/v1/calc/*", () => {
